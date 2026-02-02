@@ -1,0 +1,156 @@
+-- AutoFarm Sniper Cash v3 - Full Rayfield UI + Auto Reset
+-- Teleports through Checkpoints 1-40 + RESET at 40
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "AutoFarm Jump to Become Sniper",
+    LoadingTitle = "Checkpoint Farmer V1",
+    LoadingSubtitle = "By ZoraBloxx YT",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "SniperCashFarm",
+        FileName = "Config"
+    },
+    Discord = {Enabled = false},
+    KeySystem = false
+})
+
+local Tab = Window:CreateTab("Main", 4483362458)
+local Section = Tab:CreateSection("Checkpoint AutoFarm 1-40")
+
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+local farmEnabled = false
+local currentCheckpoint = 1
+local teleportDelay = 1
+
+-- Function to reset the character
+local function resetCharacter()
+    pcall(function()
+        if LP.Character then
+            LP.Character:BreakJoints()
+            Rayfield:Notify({
+                Title = "RESET!",
+                Content = "Character reset - starting from Checkpoint 1",
+                Duration = 2,
+                Image = 4483362458,
+            })
+        end
+    end)
+end
+
+local function teleportToCheckpoint()
+    pcall(function()
+        if LP.Character and LP.Character:FindFirstChild("HumanoidRootPart") then
+            local checkpoint = workspace.Checkpoints:FindFirstChild(tostring(currentCheckpoint))
+            if checkpoint then
+                LP.Character.HumanoidRootPart.CFrame = checkpoint.CFrame + Vector3.new(0, 5, 0)
+                Rayfield:Notify({
+                    Title = "Checkpoint " .. currentCheckpoint,
+                    Content = "Teleported! Next in " .. teleportDelay .. "s",
+                    Duration = 0.8,
+                    Image = 4483362458,
+                })
+            end
+        end
+    end)
+end
+
+local AutoFarmToggle = Tab:CreateToggle({
+    Name = "🚀 AutoFarm Checkpoints 1-40 + Auto Reset",
+    CurrentValue = false,
+    Flag = "AutoFarmToggle",
+    Callback = function(Value)
+        farmEnabled = Value
+        if Value then
+            spawn(function()
+                while farmEnabled do
+                    for i = 1, 40 do
+                        if not farmEnabled then break end
+                        currentCheckpoint = i
+                        teleportToCheckpoint()
+                        task.wait(teleportDelay)
+                    end
+                    -- RESET at 40 and loop
+                    if farmEnabled then
+                        resetCharacter()
+                        task.wait(2) -- Wait for respawn
+                    end
+                end
+            end)
+        else
+            Rayfield:Notify({
+                Title = "⏹️ AutoFarm Stopped",
+                Content = "Checkpoint farming disabled",
+                Duration = 2,
+                Image = 4483362458,
+            })
+        end
+    end,
+})
+
+Tab:CreateSlider({
+    Name = "⚡ Teleport Delay (seconds)",
+    Range = {0, 5},
+    Increment = 0.1,
+    Suffix = "s",
+    CurrentValue = 1,
+    Flag = "TeleportDelay",
+    Callback = function(Value)
+        teleportDelay = Value
+        Rayfield:Notify({
+            Title = "Delay Updated",
+            Content = "New delay: " .. Value .. " seconds",
+            Duration = 1.5,
+            Image = 4483362458,
+        })
+    end,
+})
+
+local CheckpointSlider = Tab:CreateSlider({
+    Name = "📍 Current Checkpoint",
+    Range = {1, 40},
+    Increment = 1,
+    CurrentValue = 1,
+    Flag = "CheckpointSlider",
+    Callback = function(Value)
+        currentCheckpoint = Value
+        teleportToCheckpoint()
+    end,
+})
+
+Tab:CreateButton({
+    Name = "🔄 Manual Reset",
+    Callback = function()
+        resetCharacter()
+    end,
+})
+
+Tab:CreateButton({
+    Name = "🏁 TP to Checkpoint 1",
+    Callback = function()
+        currentCheckpoint = 1
+        teleportToCheckpoint()
+    end,
+})
+
+Tab:CreateButton({
+    Name = "🎯 TP to Checkpoint 40",
+    Callback = function()
+        currentCheckpoint = 40
+        teleportToCheckpoint()
+    end,
+})
+
+Tab:CreateParagraph({
+    Title = "How it works:",
+    Content = "Toggle → 1→40 → AUTO RESET → repeat forever!\nSlider 0s = SUPER FAST farming!"
+})
+
+Rayfield:Notify({
+    Title = "🚀 AutoFarm Sniper Cash v3 LOADED!",
+    Content = "0.0s delay = BLINDING speed!\nToggle to farm 1-40 + auto reset loop",
+    Duration = 5,
+    Image = 4483362458,
+})
